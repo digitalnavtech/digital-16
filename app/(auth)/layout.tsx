@@ -1,8 +1,8 @@
+import SocialAuthForm from "@/components/forms/SocialAuthForm";
 import Image from "next/image";
 import { ReactNode } from "react";
 
-import SocialAuthForm from "@/components/forms/SocialAuthForm";
-import { FieldValues } from "react-hook-form";
+// import SocialAuthForm from "@/components/forms/SocialAuthForm";
 
 const AuthLayout = ({ children }: { children: ReactNode }) => {
   return (
@@ -18,14 +18,7 @@ const AuthLayout = ({ children }: { children: ReactNode }) => {
 
         {children}
 
-        {/* <SocialAuthForm
-          schema={undefined}
-          defaultValues={undefined}
-          onSubmit={function (data: FieldValues): Promise<{ success: boolean }> {
-            throw new Error("Function not implemented.");
-          }}
-          formType={"SIGN_IN"}
-        /> */}
+        <SocialAuthForm />
       </section>
     </main>
   );
