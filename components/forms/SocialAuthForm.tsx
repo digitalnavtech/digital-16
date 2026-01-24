@@ -1,46 +1,87 @@
+// /components/forms/AuthForm.tsx
 "use client";
+
+import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
+import Link from "next/link";
+import { DefaultValues, FieldValues, Path, SubmitHandler, useForm } from "react-hook-form";
+import { z, ZodType } from "zod";
+
 import { Button } from "@/components/ui/button";
-import Image from "next/image";
-import { toast } from "sonner";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
 import ROUTES from "@/constants/routes";
-import { signIn } from "next-auth/react";
 
-const SocialAuthForm = () => {
-  const buttonClass =
-    "background-dark400_light900 body-medium text-dark200_light800 min-h-12 flex-1 rounded-2 px-4 py-3.5";
-  const handleSignIn = async (provider: "github" | "google") => {
-    try {
-      // throw new Error("Not implemented");
-      await signIn(provider, {
-        callbackUrl: ROUTES.HOME,
-        redirect: true,
-      });
-    } catch (error) {
-      console.log(error);
-      toast("Sign-in Failed", {
-        description: error instanceof Error ? error.message : "An error occurred during sign-in.",
-      });
-    }
+interface AuthFormProps<T extends FieldValues> {
+  schema: ZodType<T>;
+  defaultValues: T;
+  onSubmit: (data: T) => Promise<{ success: boolean }>;
+  formType: "SIGN_IN" | "SIGN_UP";
+}
+
+const AuthForm = <T extends FieldValues>({ schema, defaultValues, formType, onSubmit }: AuthFormProps<T>) => {
+  const form = useForm<z.infer<typeof schema>>({
+    resolver: standardSchemaResolver(schema),
+    defaultValues: defaultValues as DefaultValues<T>,
+  });
+
+  const handleSubmit: SubmitHandler<T> = async () => {
+    // TODO: Authenticate User
   };
-  return (
-    <div className="mt-10 flex flex-wrap gap-2.5">
-      <Button className={buttonClass} onClick={() => handleSignIn("github")}>
-        <Image
-          src="/icons/github.svg"
-          alt="Github Logo"
-          width={20}
-          height={20}
-          className="invert-colors mr-2.5 object-contain"
-        />
-        <span>Log in with GitHub</span>
-      </Button>
 
-      <Button className={buttonClass} onClick={() => handleSignIn("google")}>
-        <Image src="/icons/google.svg" alt="Google Logo" width={20} height={20} className="mr-2.5 object-contain" />
-        <span>Log in with Google</span>
-      </Button>
-    </div>
+  const buttonText = formType === "SIGN_IN" ? "Sign In" : "Sign Up";
+
+  return (
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit(handleSubmit)} className="mt-10 space-y-6">
+        {Object.keys(defaultValues).map((field) => (
+          <FormField
+            key={field}
+            control={form.control}
+            name={field as Path<T>}
+            render={({ field }) => (
+              <FormItem className="flex w-full flex-col gap-2.5">
+                <FormLabel className="paragraph-medium text-dark400_light700">
+                  {field.name === "email" ? "Email Address" : field.name.charAt(0).toUpperCase() + field.name.slice(1)}
+                </FormLabel>
+                <FormControl>
+                  <Input
+                    required
+                    type={field.name === "password" ? "password" : "text"}
+                    {...field}
+                    className="paragraph-regular background-light900_dark300 light-border-2 text-dark300_light700 no-focus rounded-1.5 min-h-12 border"
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        ))}
+
+        <Button
+          disabled={form.formState.isSubmitting}
+          className="primary-gradient paragraph-medium rounded-2 font-inter !text-light-900 min-h-12 w-full px-4 py-3"
+        >
+          {form.formState.isSubmitting ? (buttonText === "Sign In" ? "Signin In..." : "Signing Up...") : buttonText}
+        </Button>
+
+        {formType === "SIGN_IN" ? (
+          <p>
+            Dont have an account?{" "}
+            <Link href={ROUTES.SIGN_UP} className="paragraph-semibold primary-text-gradient">
+              Sign up
+            </Link>
+          </p>
+        ) : (
+          <p>
+            Already have an account?{" "}
+            <Link href={ROUTES.SIGN_IN} className="paragraph-semibold primary-text-gradient">
+              Sign in
+            </Link>
+          </p>
+        )}
+      </form>
+    </Form>
   );
 };
 
-export default SocialAuthForm;
+export default AuthForm;
